@@ -1,0 +1,17 @@
+{
+  "name": "bee-backend",
+  "version": "1.0.0",
+  "description": "本地后端服务 - 餐饮点餐小程序",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "sql.js": "^1.10.3",
+    "uuid": "^9.0.0"
+  }
+}

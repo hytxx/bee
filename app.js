@@ -2,12 +2,58 @@ const WXAPI = require('apifm-wxapi')
 const CONFIG = require('config.js')
 const AUTH = require('utils/auth')
 const i18n = require("i18n/index")
+
+const LOCAL_BASE = 'http://localhost:3000'
+
+WXAPI.init3({
+  apiBaseUrl: LOCAL_BASE,
+  subDomain: '',
+  request: function(url, needSubDomain, method, data) {
+    let _url = url
+    if (_url.indexOf('https://common.apifm.com') === 0) {
+      _url = _url.replace(/^https:\/\/common\.apifm\.com/, LOCAL_BASE)
+    } else if (_url.indexOf('https://api.it120.cc') === 0) {
+      _url = _url.replace(/^https:\/\/api\.it120\.cc/, LOCAL_BASE)
+    } else if (_url.indexOf('https://cms.apifm.com') === 0) {
+      _url = _url.replace(/^https:\/\/cms\.apifm\.com/, LOCAL_BASE)
+    } else if (_url.indexOf('http') !== 0) {
+      _url = LOCAL_BASE + _url
+    }
+    return new Promise(function(resolve, reject) {
+      wx.request({
+        url: _url,
+        method: method,
+        data: data,
+        header: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        success: function(res) { resolve(res.data) },
+        fail: function(err) { reject(err) }
+      })
+    })
+  }
+})
+
+var origUploadFile = WXAPI.uploadFile
+var origUploadFileV2 = WXAPI.uploadFileV2
+function patchedUploadFile(token, tempFilePath) {
+  return new Promise(function(resolve, reject) {
+    wx.uploadFile({
+      url: LOCAL_BASE + '/upload/files',
+      filePath: tempFilePath,
+      name: 'upfile',
+      formData: { token: token },
+      success: function(res) { resolve(JSON.parse(res.data)) },
+      fail: function(err) { reject(err) }
+    })
+  })
+}
+WXAPI.uploadFile = patchedUploadFile
+WXAPI.uploadFileV2 = patchedUploadFile
+
 App({
   onLaunch: function() {
     i18n.getLanguage()
     this.setTabBarLanguage()
     const $t = i18n.$t()
-    WXAPI.init(CONFIG.subDomain)
     WXAPI.setMerchantId(CONFIG.merchantId)
     const that = this;
     // 检测新版本
