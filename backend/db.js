@@ -20,14 +20,14 @@ function prepare(sql) {
   return {
     run(...params) {
       const stmt = db.prepare(sql)
-      stmt.bind(params)
+      stmt.bind(params.map(p => p === undefined ? null : p))
       stmt.step()
       stmt.free()
       saveDB()
     },
     get(...params) {
       const stmt = db.prepare(sql)
-      stmt.bind(params)
+      stmt.bind(params.map(p => p === undefined ? null : p))
       let result
       if (stmt.step()) {
         result = stmt.getAsObject()
@@ -37,7 +37,7 @@ function prepare(sql) {
     },
     all(...params) {
       const stmt = db.prepare(sql)
-      stmt.bind(params)
+      stmt.bind(params.map(p => p === undefined ? null : p))
       const results = []
       while (stmt.step()) {
         results.push(stmt.getAsObject())

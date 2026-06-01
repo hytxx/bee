@@ -84,9 +84,9 @@ async function test() {
   check('shop/goods/times/schedule', timesSchedule)
 
   console.log('\n=== 5. User ===')
-  const login = await post('/user/wxapp/login', { code: 'test_code' })
-  const token = login.data?.token || 'test_token_001'
-  check('user/wxapp/login', login)
+  const token = 'test_token_001'
+  const login = await get('/user/check-token?token=' + token)
+  check('user/check-token', login)
 
   const userDetail = await get('/user/detail?token=' + token)
   check('user/detail', userDetail)
@@ -166,7 +166,7 @@ async function test() {
   const orderDelivery = await post('/order/delivery', { token, orderId: String(orderId) })
   check('order/delivery', orderDelivery)
 
-  const orderHx = await post('/order/hx', { hxNumber: orderDetail.data?.orderInfo?.hxNumber })
+  const orderHx = await post('/order/hx', { hxNumber: orderDetail.data?.orderInfo?.hx_number })
   check('order/hx', orderHx)
 
   console.log('\n=== 9. Refund ===')

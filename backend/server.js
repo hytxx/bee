@@ -71,6 +71,32 @@ app.post('/user/wxapp/authorize', (req, res) => {
   res.json(ok({ token: user.token, uid: user.id }))
 })
 
+app.post('/user/wxappService/login', (req, res) => {
+  const { code } = req.body
+  let user = db.prepare('SELECT * FROM users WHERE openid = ?').get(code || 'wx_service_login')
+  if (!user) {
+    const token = generateToken()
+    db.prepare('INSERT INTO users (openid, nick, token) VALUES (?, ?, ?)').run(code || 'wx_service_login', '新用户' + Date.now().toString(36), token)
+    user = db.prepare('SELECT * FROM users WHERE token = ?').get(token)
+  }
+  res.json(ok({ token: user.token, uid: user.id }))
+})
+
+app.post('/user/wxappService/authorize', (req, res) => {
+  const { code, referrer } = req.body
+  const token = generateToken()
+  db.prepare('INSERT INTO users (openid, nick, token) VALUES (?, ?, ?)').run(code || 'wx_service_auth', '新用户' + Date.now().toString(36), token)
+  const user = db.prepare('SELECT * FROM users WHERE token = ?').get(token)
+  if (referrer) {
+    db.prepare('INSERT INTO score_logs (uid, type, score, remark) VALUES (?, ?, ?, ?)').run(user.id, 'invite', 50, '邀请新用户奖励')
+  }
+  res.json(ok({ token: user.token, uid: user.id }))
+})
+
+app.post('/score/share/wxa/group', (req, res) => {
+  res.json(ok({}))
+})
+
 app.get('/user/check-token', (req, res) => {
   const { token } = req.query
   const user = db.prepare('SELECT * FROM users WHERE token = ?').get(token)
